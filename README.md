@@ -39,6 +39,30 @@ curl -X POST http://localhost:3000/api/v1/credit-cards-debts \
 Responses: `201` with the created record, `400` for invalid payloads, and `401`
 for a missing or incorrect token.
 
+## Investments
+
+`POST /api/v1/investments` stores a single investment. It requires the `API_KEY`
+from your environment as a bearer token. `amountInvested` is accepted as a
+decimal and stored as integer cents; `interestRate` is a percentage (e.g. `0.85`)
+and `interestRatePeriod` is either `monthly` or `yearly`. `currency` defaults to
+`BRL`.
+
+```bash
+curl -X POST http://localhost:3000/api/v1/investments \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Tesouro Selic 2029",
+    "type": "fixed income",
+    "amountInvested": 1234.56,
+    "interestRate": 0.85,
+    "interestRatePeriod": "monthly"
+  }'
+```
+
+Responses: `201` with the created record, `400` for invalid payloads, and `401`
+for a missing or incorrect token.
+
 ## Scripts
 
 | Command | Action |
@@ -65,6 +89,7 @@ src/
   plugins/auth.ts       bearer-token preHandler
   routes/health.ts      GET /health
   routes/credit-cards-debts.ts  POST /api/v1/credit-cards-debts
+  routes/investments.ts         POST /api/v1/investments
 ```
 
 ## Notes
