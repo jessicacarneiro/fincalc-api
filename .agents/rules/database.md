@@ -1,0 +1,1 @@
+Always add created_at, updated_at fields in new tables.

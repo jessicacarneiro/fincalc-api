@@ -1,4 +1,4 @@
-# TypeScript Project Rules
+# Project instructions
 
 ## External File Loading
 
@@ -12,4 +12,8 @@ Instructions:
 
 ## Development Guidelines
 
-For backend related code style and best practices: @.agents/rules/backend.md
+- Create unit and integration tests for every new change.
+- Commit every new change with a concise and clear message about the change.
+- Update README.md whenever something important to the features changes.
+
+For database related code style and best practices: @.agents/rules/database.md
