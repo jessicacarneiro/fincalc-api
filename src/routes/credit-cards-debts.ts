@@ -30,25 +30,33 @@ const createCreditCardDebtBody = Type.Object(
       maximum: MAX_MONEY,
       description: "Outstanding balance in the card currency.",
     }),
-    creditLimit: Type.Number({
-      minimum: 0,
-      maximum: MAX_MONEY,
-      description: "Card credit limit in the card currency.",
-    }),
-    apr: Type.Number({
-      minimum: 0,
-      maximum: MAX_APR_PERCENT,
-      description: "Annual percentage rate, e.g. 24.99 for 24.99%.",
-    }),
-    minimumPayment: Type.Number({
-      minimum: 0,
-      maximum: MAX_MONEY,
-      description: "Minimum payment due in the card currency.",
-    }),
-    dueDate: Type.String({
-      format: "date",
-      description: "Next payment due date in YYYY-MM-DD format.",
-    }),
+    creditLimit: Type.Optional(
+      Type.Number({
+        minimum: 0,
+        maximum: MAX_MONEY,
+        description: "Card credit limit in the card currency.",
+      }),
+    ),
+    apr: Type.Optional(
+      Type.Number({
+        minimum: 0,
+        maximum: MAX_APR_PERCENT,
+        description: "Annual percentage rate, e.g. 24.99 for 24.99%.",
+      }),
+    ),
+    minimumPayment: Type.Optional(
+      Type.Number({
+        minimum: 0,
+        maximum: MAX_MONEY,
+        description: "Minimum payment due in the card currency.",
+      }),
+    ),
+    dueDate: Type.Optional(
+      Type.String({
+        format: "date",
+        description: "Next payment due date in YYYY-MM-DD format.",
+      }),
+    ),
   },
   { additionalProperties: false },
 );
@@ -60,10 +68,10 @@ const creditCardDebtResponse = Type.Object(
     issuer: Type.String(),
     currency: Type.String(),
     currentBalance: Type.Number(),
-    creditLimit: Type.Number(),
-    apr: Type.Number(),
-    minimumPayment: Type.Number(),
-    dueDate: Type.String(),
+    creditLimit: Type.Union([Type.Number(), Type.Null()]),
+    apr: Type.Union([Type.Number(), Type.Null()]),
+    minimumPayment: Type.Union([Type.Number(), Type.Null()]),
+    dueDate: Type.Union([Type.String(), Type.Null()]),
     createdAt: Type.String(),
     updatedAt: Type.String(),
   },
@@ -78,15 +86,25 @@ const toCents = (value: number) =>
 const toBasisPoints = (value: number) =>
   Math.round((value + Number.EPSILON) * 100);
 
+const centsOrNull = (value?: number) =>
+  value === undefined ? null : toCents(value);
+
+const basisPointsOrNull = (value?: number) =>
+  value === undefined ? null : toBasisPoints(value);
+
 const toResponse = (debt: CreditCardDebt) => ({
   id: debt.id,
   name: debt.name,
   issuer: debt.issuer,
   currency: debt.currency,
   currentBalance: debt.currentBalanceCents / 100,
-  creditLimit: debt.creditLimitCents / 100,
-  apr: debt.aprBps / 100,
-  minimumPayment: debt.minimumPaymentCents / 100,
+  creditLimit:
+    debt.creditLimitCents === null ? null : debt.creditLimitCents / 100,
+  apr: debt.aprBps === null ? null : debt.aprBps / 100,
+  minimumPayment:
+    debt.minimumPaymentCents === null
+      ? null
+      : debt.minimumPaymentCents / 100,
   dueDate: debt.dueDate,
   createdAt: debt.createdAt.toISOString(),
   updatedAt: debt.updatedAt.toISOString(),
@@ -114,10 +132,10 @@ const creditCardsDebtsRoutes: FastifyPluginAsync = async (fastify) => {
           issuer: body.issuer,
           currency: (body.currency ?? DEFAULT_CURRENCY).toUpperCase(),
           currentBalanceCents: toCents(body.currentBalance),
-          creditLimitCents: toCents(body.creditLimit),
-          aprBps: toBasisPoints(body.apr),
-          minimumPaymentCents: toCents(body.minimumPayment),
-          dueDate: body.dueDate,
+          creditLimitCents: centsOrNull(body.creditLimit),
+          aprBps: basisPointsOrNull(body.apr),
+          minimumPaymentCents: centsOrNull(body.minimumPayment),
+          dueDate: body.dueDate ?? null,
         })
         .returning();
 

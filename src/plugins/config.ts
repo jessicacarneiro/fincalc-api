@@ -7,6 +7,10 @@ const schema = Type.Object({
   HOST: Type.String({ default: "0.0.0.0" }),
   DATABASE_URL: Type.String({ minLength: 1 }),
   API_KEY: Type.String({ minLength: 16 }),
+  CORS_ORIGIN: Type.String({
+    default: "http://localhost:3000,http://127.0.0.1:3000",
+    description: "Comma-separated list of allowed browser origins, or *.",
+  }),
   LOG_LEVEL: Type.Union(
     [
       Type.Literal("trace"),

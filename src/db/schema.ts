@@ -25,10 +25,10 @@ export const creditCardDebts = pgTable(
     issuer: text("issuer").notNull(),
     currency: char("currency", { length: 3 }).notNull().default("BRL"),
     currentBalanceCents: integer("current_balance_cents").notNull(),
-    creditLimitCents: integer("credit_limit_cents").notNull(),
-    aprBps: integer("apr_bps").notNull(),
-    minimumPaymentCents: integer("minimum_payment_cents").notNull(),
-    dueDate: date("due_date", { mode: "string" }).notNull(),
+    creditLimitCents: integer("credit_limit_cents"),
+    aprBps: integer("apr_bps"),
+    minimumPaymentCents: integer("minimum_payment_cents"),
+    dueDate: date("due_date", { mode: "string" }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

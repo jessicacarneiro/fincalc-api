@@ -15,6 +15,13 @@
       "when": 1796732030226,
       "tag": "0001_thin_harry_osborn",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796937027258,
+      "tag": "0002_striped_toad_men",
+      "breakpoints": true
     }
   ]
 }

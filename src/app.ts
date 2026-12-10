@@ -1,3 +1,4 @@
+import cors from "@fastify/cors";
 import Fastify, { type FastifyServerOptions } from "fastify";
 import authPlugin from "./plugins/auth.js";
 import configPlugin, { type Config } from "./plugins/config.js";
@@ -21,6 +22,16 @@ export async function buildApp(options: BuildAppOptions = {}) {
 
   await app.register(configPlugin, { overrides: options.config });
   app.log.level = app.config.LOG_LEVEL;
+
+  const allowedOrigins = app.config.CORS_ORIGIN.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  await app.register(cors, {
+    origin: allowedOrigins.includes("*") ? true : allowedOrigins,
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  });
 
   await app.register(authPlugin, { apiKey: app.config.API_KEY });
   await app.register(databasePlugin);

@@ -19,7 +19,8 @@ The API listens on `PORT` (default `3000`). `GET /health` reports database conne
 `POST /api/v1/credit-cards-debts` stores a single credit card debt. It requires
 the `API_KEY` from your environment as a bearer token. Amounts are accepted as
 decimals and stored as integer cents; `apr` is a percentage (e.g. `24.99`).
-`currency` defaults to `BRL`.
+`currency` defaults to `BRL`. `creditLimit`, `apr`, `minimumPayment`, and
+`dueDate` are optional; when omitted they are stored and returned as `null`.
 
 ```bash
 curl -X POST http://localhost:3000/api/v1/credit-cards-debts \
@@ -97,6 +98,10 @@ src/
 - `DATABASE_URL` and `API_KEY` are required; every other setting has a default.
 - `API_KEY` must be at least 16 characters and is sent as
   `Authorization: Bearer <key>`.
+- `CORS_ORIGIN` is a comma-separated list of browser origins allowed to call
+  the API (default `http://localhost:3000,http://127.0.0.1:3000`). Use `*` to
+  allow any origin. Browser clients must send the bearer token; a key inlined
+  into a frontend bundle is visible to users and is not secret protection.
 - Migrations are generated into `drizzle/` and committed. Apply them with
   `db:migrate` (script/CI), never at process boot.
 - Change `POSTGRES_PORT` if `5432` is already taken on your machine.

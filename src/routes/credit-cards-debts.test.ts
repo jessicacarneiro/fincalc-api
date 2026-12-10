@@ -130,6 +130,52 @@ describe(`POST ${URL}`, () => {
     }
   });
 
+  it("accepts a payload without the optional fields", async () => {
+    const { ready, getCaptured } = buildDebtApp();
+    const app = await ready();
+
+    try {
+      const response = await app.inject({
+        method: "POST",
+        url: URL,
+        headers: { authorization: `Bearer ${API_KEY}` },
+        payload: {
+          name: "Visa Platinum",
+          issuer: "Banco Teste",
+          currentBalance: 10,
+        },
+      });
+
+      assert.equal(response.statusCode, 201);
+      assert.deepEqual(response.json(), {
+        id: storedRecord.id,
+        name: "Visa Platinum",
+        issuer: "Banco Teste",
+        currency: "BRL",
+        currentBalance: 10,
+        creditLimit: null,
+        apr: null,
+        minimumPayment: null,
+        dueDate: null,
+        createdAt: storedRecord.createdAt.toISOString(),
+        updatedAt: storedRecord.updatedAt.toISOString(),
+      });
+
+      assert.deepEqual(getCaptured(), {
+        name: "Visa Platinum",
+        issuer: "Banco Teste",
+        currency: "BRL",
+        currentBalanceCents: 1000,
+        creditLimitCents: null,
+        aprBps: null,
+        minimumPaymentCents: null,
+        dueDate: null,
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
   it("rejects an invalid payload with 400", async () => {
     const { ready } = buildDebtApp();
     const app = await ready();
